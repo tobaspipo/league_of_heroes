@@ -257,24 +257,57 @@ body {
 }
 
 .user-selector {
+  width: min(100%, 420px);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
   margin: 0 auto 1.25rem;
+  text-align: left;
 }
 
 .user-selector label {
   font-weight: 600;
 }
 
-.user-selector select {
-  min-width: 190px;
+.user-selector input {
+  width: 100%;
   border: 1px solid #b9c3cf;
   border-radius: 6px;
   background: #fff;
-  padding: 0.55rem 0.7rem;
+  padding: 0.65rem 0.75rem;
   font: inherit;
+}
+
+.selected-student {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.student-search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.student-result {
+  border: 1px solid #1e88d6;
+  border-radius: 5px;
+  padding: 0.4rem 0.65rem;
+  color: #155d90;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.student-result[aria-selected="true"] {
+  color: #fff;
+  background: #1e88d6;
+}
+
+.student-search-empty {
+  color: #666;
+  font-size: 0.9rem;
 }
 
 .api-error {

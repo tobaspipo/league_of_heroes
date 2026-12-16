@@ -1,15 +1,16 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import HeroInfo from "./HeroInfo";
 import Loader from "./Loader";
 import { useHeroes } from "./HeroesContext";
 
 function userId(user: Record<string, unknown>) {
-  return String(user.public_id ?? user.publicId ?? user.id ?? user._id ?? "");
+  return String(user.publicId ?? user.public_id ?? user.id ?? user._id ?? "");
 }
 
-function userName(user: Record<string, unknown>, id: string) {
-  return String(user.name ?? user.username ?? user.email ?? `Utilizador ${id}`);
+function studentNumber(user: Record<string, unknown>) {
+  return String(user.numero ?? user.numeroAluno ?? user.numero_aluno ?? user.studentNumber ?? user.student_number ?? "");
 }
 
 export default function Content() {
@@ -23,6 +24,15 @@ export default function Content() {
     loadingHeroes,
     error,
   } = useHeroes();
+  const [studentSearch, setStudentSearch] = useState("");
+
+  const selectedUser = users.find((user) => userId(user) === selectedUserId);
+  const selectedStudentNumber = selectedUser ? studentNumber(selectedUser) : "";
+  const matchingUsers = useMemo(() => {
+    const query = studentSearch.trim();
+    if (!query) return [];
+    return users.filter((user) => studentNumber(user).includes(query));
+  }, [studentSearch, users]);
 
   return (
     <main className="content">
@@ -30,23 +40,44 @@ export default function Content() {
       <h2>Top-3 Heróis</h2>
 
       {!loadingUsers && (
-        <div className="user-selector">
-          <label htmlFor="selected-user">Utilizador Selecionado</label>
-          <select
-            id="selected-user"
-            value={selectedUserId}
-            onChange={(event) => setSelectedUserId(event.target.value)}
-          >
-            {users.map((user, index) => {
-              const id = userId(user);
-              return id ? (
-                <option key={`${id}-${index}`} value={id}>
-                  {userName(user, id)}
-                </option>
-              ) : null;
-            })}
-          </select>
-        </div>
+        <section className="user-selector" aria-label="Procurar aluno">
+          <label htmlFor="student-search">Procurar pelo número de aluno</label>
+          <input
+            id="student-search"
+            type="search"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="Escreve o número de aluno"
+            value={studentSearch}
+            onChange={(event) => setStudentSearch(event.target.value)}
+          />
+          {selectedStudentNumber && (
+            <p className="selected-student">Aluno selecionado: {selectedStudentNumber}</p>
+          )}
+          {studentSearch.trim() && (
+            <div className="student-search-results" role="listbox" aria-label="Resultados da pesquisa">
+              {matchingUsers.length ? matchingUsers.map((user, index) => {
+                const id = userId(user);
+                const number = studentNumber(user);
+                return id && number ? (
+                  <button
+                    className="student-result"
+                    type="button"
+                    role="option"
+                    aria-selected={id === selectedUserId}
+                    key={`${number}-${index}`}
+                    onClick={() => {
+                      setSelectedUserId(id);
+                      setStudentSearch(number);
+                    }}
+                  >
+                    {number}
+                  </button>
+                ) : null;
+              }) : <p className="student-search-empty">Não foi encontrado nenhum aluno com esse número.</p>}
+            </div>
+          )}
+        </section>
       )}
 
       {error && <p className="api-error" role="alert">{error}</p>}
