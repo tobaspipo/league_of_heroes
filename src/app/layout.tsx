@@ -3,7 +3,7 @@ import "./globals.css";
 import { HeroesProvider } from "./components/HeroesContext";
 
 export const metadata: Metadata = {
-  title: "League of Heroes",
+  title: "League of Heroes - 35357",
   description: "Regista as tuas personagens favoritas",
 };
 
