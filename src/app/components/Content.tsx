@@ -41,7 +41,27 @@ export default function Content() {
 
       {!loadingUsers && (
         <section className="user-selector" aria-label="Procurar aluno">
-          <label htmlFor="student-search">Procurar pelo número de aluno</label>
+          <label htmlFor="existing-user-id">Ou seleciona pelo ID público</label>
+          <select
+            id="existing-user-id"
+            value={selectedUserId}
+            onChange={(event) => {
+              const id = event.target.value;
+              setSelectedUserId(id);
+              const user = users.find((item) => userId(item) === id);
+              setStudentSearch(user ? studentNumber(user) : "");
+            }}
+          >
+            {users.map((user, index) => {
+              const id = userId(user);
+              const number = studentNumber(user);
+              return id ? (
+                <option key={`${id}-${index}`} value={id}>
+                  {number ? `Nº ${number} — ${id}` : id}
+                </option>
+              ) : null;
+            })}
+          </select>          <label htmlFor="student-search">Procurar pelo número de aluno</label>
           <input
             id="student-search"
             type="search"

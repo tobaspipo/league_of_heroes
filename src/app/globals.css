@@ -270,7 +270,8 @@ body {
   font-weight: 600;
 }
 
-.user-selector input {
+.user-selector input,
+.user-selector select {
   width: 100%;
   border: 1px solid #b9c3cf;
   border-radius: 6px;
