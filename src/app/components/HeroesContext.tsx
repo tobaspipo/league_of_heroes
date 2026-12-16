@@ -112,6 +112,7 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
   }
 
   function changeSelectedUserId(id: string) {
+    if (id === selectedUserId) return;
     setError(null);
     setLoadingHeroes(Boolean(id));
     setSelectedUserIdState(id);
