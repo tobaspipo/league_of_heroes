@@ -6,11 +6,37 @@ import Loader from "./Loader";
 import { useHeroes } from "./HeroesContext";
 
 function userId(user: Record<string, unknown>) {
-  return String(user.publicId ?? user.public_id ?? user.id ?? user._id ?? "");
+  return String(user.publicId ?? user.publicID ?? user.public_id ?? user.id ?? user._id ?? "");
 }
 
 function studentNumber(user: Record<string, unknown>) {
-  return String(user.numero ?? user.numeroAluno ?? user.numero_aluno ?? user.studentNumber ?? user.student_number ?? "");
+  const knownFields = [
+    "numero",
+    "numeroAluno",
+    "numero_aluno",
+    "numeroEstudante",
+    "numero_estudante",
+    "studentNumber",
+    "student_number",
+    "studentId",
+    "student_id",
+    "studentNo",
+    "student_no",
+    "nAluno",
+    "n_aluno",
+  ];
+  for (const field of knownFields) {
+    const value = user[field];
+    if (value !== undefined && value !== null && String(value).trim()) {
+      return String(value).trim();
+    }
+  }
+
+  const entry = Object.entries(user).find(([key, value]) =>
+    /student|aluno|estudante|numero|number/i.test(key) &&
+    value !== undefined && value !== null && String(value).trim()
+  );
+  return entry ? String(entry[1]).trim() : "";
 }
 
 export default function Content() {
@@ -33,6 +59,18 @@ export default function Content() {
     if (!query) return [];
     return users.filter((user) => studentNumber(user).includes(query));
   }, [studentSearch, users]);
+
+  function handleStudentSearch(value: string) {
+    setStudentSearch(value);
+    const query = value.trim();
+    if (!query) return;
+
+    const exactMatches = users.filter((user) => studentNumber(user) === query);
+    if (exactMatches.length === 1) {
+      const id = userId(exactMatches[0]);
+      if (id) setSelectedUserId(id);
+    }
+  }
 
   return (
     <main className="content">
@@ -69,7 +107,7 @@ export default function Content() {
             autoComplete="off"
             placeholder="Escreve o número de aluno"
             value={studentSearch}
-            onChange={(event) => setStudentSearch(event.target.value)}
+            onChange={(event) => handleStudentSearch(event.target.value)}
           />
           {selectedStudentNumber && (
             <p className="selected-student">Aluno selecionado: {selectedStudentNumber}</p>
