@@ -27,6 +27,7 @@ type HeroesContextType = {
   loadingUsers: boolean;
   loadingHeroes: boolean;
   canEdit: boolean;
+  canRestoreLocalHeroes: boolean;
   error: string | null;
   setSelectedUserId: (id: string) => void;
   deleteHero: (id: number) => void;
@@ -64,6 +65,7 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
   const [selectedUserId, setSelectedUserIdState] = useState(PUBLIC_ID);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [loadingHeroes, setLoadingHeroes] = useState(Boolean(PUBLIC_ID));
+  const [canRestoreLocalHeroes, setCanRestoreLocalHeroes] = useState(false);
   const [error, setError] = useState<string | null>(
     PUBLIC_ID ? null : "Configura NEXT_PUBLIC_HEROES_PUBLIC_ID no ficheiro .env.local."
   );
@@ -92,17 +94,28 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
     let active = true;
     if (!selectedUserId) return;
 
-    Promise.all([getHeroes(selectedUserId), getTop3(selectedUserId)])
-      .then(([loadedHeroes, loadedTop]) => {
+    Promise.allSettled([getHeroes(selectedUserId), getTop3(selectedUserId)])
+      .then(([heroesResult, topResult]) => {
         if (!active) return;
-        setHeroes(loadedHeroes);
-        setFavoriteHeroes(heroIdsFromTop(loadedTop));
-      })
-      .catch((requestError: unknown) => {
-        if (!active) return;
-        setHeroes([]);
-        setFavoriteHeroes([]);
-        setError(messageFrom(requestError));
+
+        const errors: string[] = [];
+        if (heroesResult.status === "fulfilled") {
+          setHeroes(heroesResult.value);
+          setCanRestoreLocalHeroes(heroesResult.value.length === 0);
+        } else {
+          setHeroes([]);
+          setCanRestoreLocalHeroes(false);
+          errors.push(`Heróis: ${messageFrom(heroesResult.reason)}`);
+        }
+
+        if (topResult.status === "fulfilled") {
+          setFavoriteHeroes(heroIdsFromTop(topResult.value));
+        } else {
+          setFavoriteHeroes([]);
+          errors.push(`Top 3: ${messageFrom(topResult.reason)}`);
+        }
+
+        setError(errors.length ? errors.join(" ") : null);
       })
       .finally(() => {
         if (active) setLoadingHeroes(false);
@@ -121,6 +134,7 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
     if (id === selectedUserId) return;
     setError(null);
     setLoadingHeroes(Boolean(id));
+    setCanRestoreLocalHeroes(false);
     setSelectedUserIdState(id);
   }
 
@@ -158,8 +172,8 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
     persist(saveHeroes(updatedHeroes));
   }
 
-  function restoreLocalHeroes() {
-    if (!canEdit || heroes.length > 0) return;
+  async function restoreLocalHeroes() {
+    if (!canEdit || !canRestoreLocalHeroes || heroes.length > 0) return;
 
     const restoredHeroes: Hero[] = localHeroes.map((hero) => ({
       id: Number(hero.id),
@@ -173,9 +187,16 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
 
     setHeroes(restoredHeroes);
     setFavoriteHeroes(restoredTop);
-    persist(
-      Promise.all([saveHeroes(restoredHeroes), saveTop3(restoredTop)]).then(() => undefined)
-    );
+    setCanRestoreLocalHeroes(false);
+    try {
+      await Promise.all([saveHeroes(restoredHeroes), saveTop3(restoredTop)]);
+      setError(null);
+    } catch (requestError) {
+      setHeroes([]);
+      setFavoriteHeroes([]);
+      setCanRestoreLocalHeroes(true);
+      setError(messageFrom(requestError));
+    }
   }
 
   return (
@@ -188,6 +209,7 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
         loadingUsers,
         loadingHeroes,
         canEdit,
+        canRestoreLocalHeroes,
         error,
         setSelectedUserId: changeSelectedUserId,
         deleteHero,

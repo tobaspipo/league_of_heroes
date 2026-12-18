@@ -3,6 +3,7 @@
 import HeroInfo from "./HeroInfo";
 import Loader from "./Loader";
 import { useHeroes } from "./HeroesContext";
+import { PUBLIC_ID } from "@/services/api";
 
 function userId(user: Record<string, unknown>) {
   return String(user.publicId ?? user.publicID ?? user.public_id ?? user.id ?? user._id ?? "");
@@ -73,7 +74,9 @@ export default function Content() {
               const number = studentNumber(user);
               return id ? (
                 <option key={`${id}-${index}`} value={id}>
-                  {number ? `N.º ${number}` : `Utilizador ${id}`}
+                  {number
+                    ? `N.º ${number}${id === PUBLIC_ID ? " (a tua conta)" : ""}`
+                    : `Utilizador${id === PUBLIC_ID ? " (a tua conta)" : ""}`}
                 </option>
               ) : null;
             })}
@@ -95,7 +98,7 @@ export default function Content() {
           />
         ))}
       </div>
-      {!loadingHeroes && !error && topHeroes.length === 0 && (
+      {!loadingHeroes && topHeroes.length === 0 && (
         <p className="empty-state">
           {heroes.length === 0
             ? "Este aluno ainda não tem super-heróis guardados."
