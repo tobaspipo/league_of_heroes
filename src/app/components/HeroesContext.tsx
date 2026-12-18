@@ -43,8 +43,12 @@ function heroIdsFromTop(top: unknown[]): number[] {
   return top
     .map((item) => {
       if (typeof item === "number" || typeof item === "string") return Number(item);
-      if (item && typeof item === "object" && "id" in item) {
-        return Number((item as { id: unknown }).id);
+      if (item && typeof item === "object") {
+        const record = item as Record<string, unknown>;
+        const hero = record.hero && typeof record.hero === "object"
+          ? record.hero as Record<string, unknown>
+          : undefined;
+        return Number(record.id ?? record.heroId ?? record.hero_id ?? hero?.id);
       }
       return Number.NaN;
     })

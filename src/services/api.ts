@@ -50,7 +50,16 @@ export async function getHeroes(publicId = PUBLIC_ID): Promise<Hero[]> {
     headers,
     cache: "no-store",
   });
-  return arrayFrom<Hero>(await readJson(response), ["heroes", "data"]);
+  const result = await readJson(response);
+  return arrayFrom<unknown>(result, ["heroes", "data"])
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((item) => ({
+      id: Number(item.id ?? item.heroId ?? item.hero_id ?? item._id),
+      name: String(item.name ?? ""),
+      image: String(item.image ?? ""),
+      superpower: String(item.superpower ?? item.power ?? ""),
+    }))
+    .filter((hero) => Number.isFinite(hero.id));
 }
 
 export async function getTop3(publicId = PUBLIC_ID): Promise<unknown[]> {
