@@ -316,6 +316,14 @@ body {
   color: #a52424;
 }
 
+.restore-heroes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto 1.25rem;
+}
+
 .dashboard-add-button {
   display: inline-block;
   margin-bottom: 1.25rem;

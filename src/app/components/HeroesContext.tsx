@@ -17,6 +17,7 @@ import {
   type ApiUser,
   type Hero,
 } from "@/services/api";
+import localHeroes from "../../shared/heroes";
 
 type HeroesContextType = {
   heroes: Hero[];
@@ -31,6 +32,7 @@ type HeroesContextType = {
   deleteHero: (id: number) => void;
   toggleFavorite: (id: number) => void;
   submitHero: (hero: Hero) => void;
+  restoreLocalHeroes: () => void;
 };
 
 const HeroesContext = createContext<HeroesContextType | undefined>(undefined);
@@ -156,6 +158,26 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
     persist(saveHeroes(updatedHeroes));
   }
 
+  function restoreLocalHeroes() {
+    if (!canEdit || heroes.length > 0) return;
+
+    const restoredHeroes: Hero[] = localHeroes.map((hero) => ({
+      id: Number(hero.id),
+      name: hero.name,
+      image: hero.image,
+      superpower: hero.superpower,
+    }));
+    const restoredTop = [1, 5, 6].filter((id) =>
+      restoredHeroes.some((hero) => hero.id === id)
+    );
+
+    setHeroes(restoredHeroes);
+    setFavoriteHeroes(restoredTop);
+    persist(
+      Promise.all([saveHeroes(restoredHeroes), saveTop3(restoredTop)]).then(() => undefined)
+    );
+  }
+
   return (
     <HeroesContext.Provider
       value={{
@@ -171,6 +193,7 @@ export function HeroesProvider({ children }: { children: ReactNode }) {
         deleteHero,
         toggleFavorite,
         submitHero,
+        restoreLocalHeroes,
       }}
     >
       {children}

@@ -10,6 +10,7 @@ export default function Dashboard() {
     favoriteHeroes,
     deleteHero,
     toggleFavorite,
+    restoreLocalHeroes,
     canEdit,
     loadingHeroes,
     error,
@@ -25,6 +26,18 @@ export default function Dashboard() {
         Adicionar Super-Herói
       </Link> : <p className="dashboard-intro">Apenas podes alterar a tua lista.</p>}
       {error && <p className="api-error" role="alert">{error}</p>}
+      {canEdit && !loadingHeroes && !error && heroes.length === 0 && (
+        <div className="restore-heroes">
+          <p>A lista anterior ainda existe no projeto e pode ser guardada novamente no servidor.</p>
+          <button
+            className="action-button favorite-button"
+            type="button"
+            onClick={restoreLocalHeroes}
+          >
+            Recuperar heróis anteriores
+          </button>
+        </div>
+      )}
 
       <div className="table-wrapper">
         <table className="heroes-table">
